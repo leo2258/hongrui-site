@@ -453,6 +453,33 @@ const FEATURES = [
   { icon: "wallet", title: "灵活的付款方式", desc: "支持对公转账、月结账期等多种结算方式，适配不同采购流程。" }
 ];
 
+/* ---------------- 资料下载（加密 PDF） ----------------
+   文件统一放在 assets/docs/，已用 AES-256 加密并锁定编辑权限，
+   可直接在线预览，下载后无法修改正文、无法增删页面。
+   换样本时替换同名 PDF 即可，无需改代码。 */
+const DOCS = [
+  {
+    key: "nitrogen-spring",
+    title: "氮气弹簧产品样本",
+    en: "Nitrogen Spring Catalog",
+    tag: "全系列选型",
+    desc: "TX / K·TU / GSV / GSP / R12 / CU 全系列氮气弹簧的规格尺寸、弹压力参数、安装孔位与选型方法，含标准型与紧凑型对照，供模具设计阶段直接选用。",
+    pages: 54,
+    size: "7.8 MB",
+    file: "assets/docs/nitrogen-spring.pdf"
+  },
+  {
+    key: "general-products",
+    title: "常规产品目录",
+    en: "General Products Catalog",
+    tag: "常规规格",
+    desc: "导柱、氮气弹簧、钨钢焊接冲等在产常规规格汇总，含品号、主要尺寸与适用场景，便于快速比价、备货与技术沟通时对照。",
+    pages: 30,
+    size: "6.6 MB",
+    file: "assets/docs/general-products.pdf"
+  }
+];
+
 /* ---------------- 工厂环境 ---------------- */
 const FACTORY = [
   { img: "61020591.web.jpg", cap: "原料与半成品库区" },

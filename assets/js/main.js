@@ -4,7 +4,7 @@
    ========================================================= */
 
 /* 资源版本号：换图/改样式后改这里，强制浏览器拉取新文件 */
-const ASSET_V = "20261117a";
+const ASSET_V = "20261204a";
 
 const SITE = {
   brandCN: "弘锐",
@@ -25,6 +25,7 @@ const NAV = [
   { href: "index.html",    label: "首页" },
   { href: "about.html",    label: "关于我们" },
   { href: "products.html", label: "产品展示" },
+  { href: "download.html", label: "资料下载" },
   { href: "news.html",     label: "新闻中心" },
   { href: "contact.html",  label: "联系我们" }
 ];
@@ -494,6 +495,59 @@ function initForm() {
   });
 }
 
+/* ---------------- 资料下载 ---------------- */
+function renderDocs() {
+  const root = document.getElementById("doc-list");
+  if (!root || typeof DOCS === "undefined") return;
+
+  root.innerHTML = DOCS.map((d, i) => `
+    <article class="doc-card" data-idx="${i}">
+      <div class="doc-cover">
+        <span class="doc-tag">${d.tag}</span>
+        <span class="doc-ext">PDF</span>
+        <span class="doc-en">${d.en}</span>
+      </div>
+      <div class="doc-body">
+        <h3 class="doc-title">${d.title}</h3>
+        <p class="doc-desc">${d.desc}</p>
+        <ul class="doc-meta">
+          <li><em>页数</em>${d.pages} 页</li>
+          <li><em>大小</em>${d.size}</li>
+          <li><em>格式</em>PDF · 已加密</li>
+        </ul>
+        <div class="doc-acts">
+          <button type="button" class="btn doc-preview" data-idx="${i}">在线预览</button>
+          <a class="btn btn-outline" href="${d.file}?v=${ASSET_V}" download="${d.file.split("/").pop()}">下载 PDF</a>
+          <a class="doc-link" href="${d.file}?v=${ASSET_V}" target="_blank" rel="noopener">新窗口打开</a>
+        </div>
+        <p class="doc-note">文件已加密锁定：可查看、可打印，不可编辑正文或增删页面。</p>
+      </div>
+      <div class="doc-frame" id="doc-frame-${i}" hidden></div>
+    </article>`).join("");
+
+  root.addEventListener("click", e => {
+    const btn = e.target.closest(".doc-preview");
+    if (!btn) return;
+    const i = Number(btn.dataset.idx);
+    const box = document.getElementById("doc-frame-" + i);
+    const d = DOCS[i];
+    if (!box) return;
+
+    if (box.hidden) {
+      if (!box.dataset.loaded) {
+        box.innerHTML = `<iframe src="${d.file}?v=${ASSET_V}#view=FitH" title="${d.title}" loading="lazy"></iframe>`;
+        box.dataset.loaded = "1";
+      }
+      box.hidden = false;
+      btn.textContent = "收起预览";
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+    } else {
+      box.hidden = true;
+      btn.textContent = "在线预览";
+    }
+  });
+}
+
 /* ---------------- 统一初始化 ---------------- */
 function initSite(active) {
   renderHeader(active);
@@ -509,4 +563,5 @@ function initSite(active) {
   initNewsList();
   initNewsDetail();
   initForm();
+  renderDocs();
 }

@@ -26,6 +26,7 @@ hongrui-site/
 ├── about.html            关于我们（公司简介 / 工厂环境 / 服务优势）
 ├── products.html         产品展示（分类 Tab + 产品网格）
 ├── product-detail.html   产品详情（图集 + 规格参数 / 产品特点 / 选型说明 三个 Tab）
+├── download.html         资料下载（PDF 在线预览 + 下载）
 ├── news.html             新闻中心（列表 + 分页）
 ├── news-detail.html      新闻详情（正文 + 上下篇）
 ├── contact.html          联系我们（联系方式 + 在线询价表单 + 地图占位）
@@ -47,6 +48,7 @@ hongrui-site/
 | Banner 三张图与文案 | `assets/js/main.js` | `const HERO_SLIDES`（img 写 `assets/img/` 下的文件名） |
 | 产品（名称、简介、图集、参数表） | `assets/js/data.js` | `const PRODUCTS`，每个产品一个对象 |
 | 产品分类 | `assets/js/data.js` | `const CATEGORIES`（key 需与产品的 `cat` 对应；`empty` 字段用于无素材品类的空态文案） |
+| 资料下载（PDF 样本） | `assets/js/data.js` | `const DOCS`（`file` 指向 `assets/docs/` 下的 PDF；换样本替换同名文件即可） |
 | 新闻列表与正文 | `assets/js/data.js` | `const NEWS`（`body` 为段落数组） |
 | 服务优势四条 | `assets/js/data.js` | `const FEATURES`（icon 可选 truck / refresh / headset / wallet） |
 | 工厂环境图与说明 | `assets/js/data.js` | `const FACTORY` |
@@ -84,7 +86,36 @@ hongrui-site/
 
 ---
 
-## 5. 已复刻的功能清单
+## 5. 资料下载（PDF 加密）
+
+`download.html` 展示 `assets/docs/` 下的 PDF，支持**在线预览**（点「在线预览」就地展开，iframe 懒加载，不拖慢首屏）和**下载**。
+
+| 文件 | 内容 | 页数 | 大小 |
+|---|---|---|---|
+| `assets/docs/nitrogen-spring.pdf` | 氮气弹簧产品样本 | 54 | 7.8 MB |
+| `assets/docs/general-products.pdf` | 常规产品目录 | 30 | 6.6 MB |
+
+**加密说明**：两份文件已用 AES-256（PDF 1.7 / V5 R6）加密，**不设打开密码**（可正常预览），仅设 owner 权限密码：
+
+- 允许：查看、打印、复制
+- 禁止：修改正文、添加批注、填写表单、插入或删除页面、重排页面
+
+即下载后文件无法直接编辑。注意这属于 PDF 标准权限位，不是 DRM——专业工具仍可绕过，防的是常规误改。owner 密码不要写进前端代码或公开页面。
+
+**新增/替换样本**：把新 PDF 放进 `assets/docs/`，在 `data.js` 的 `DOCS` 里加一个 `{ key, title, en, tag, desc, pages, size, file }` 对象即可；若替换同名文件，记得升 `ASSET_V`，否则链接带的旧版本号不变。
+
+**重新加密的命令**（需要 PyMuPDF）：
+
+```python
+import fitz
+doc = fitz.open("源文件.pdf")
+perm = fitz.PDF_PERM_PRINT | fitz.PDF_PERM_COPY | fitz.PDF_PERM_ACCESSIBILITY
+doc.save("输出.pdf", encryption=fitz.PDF_ENCRYPT_AES_256,
+         owner_pw="自己设的权限密码", user_pw="",
+         permissions=perm, garbage=4, deflate=True)
+```
+
+## 6. 已复刻的功能清单
 
 - 顶部导航：吸顶、滚动变色、当前栏目高亮、移动端折叠菜单、右侧电话常显
 - 首页 Banner：三张自动轮播（6 秒）、左右箭头、圆点指示、悬停暂停
@@ -97,7 +128,7 @@ hongrui-site/
 
 ---
 
-## 6. 上线前还需要补的几件事
+## 7. 上线前还需要补的几件事
 
 1. **询价表单**：目前为纯前端演示，提交只在本页提示，不发送数据。需接后端接口，或换成第三方表单服务（如企业微信表单、金数据、Formspree）。
 2. **地图**：`contact.html` 底部为占位块，可嵌入高德或百度地图组件（需申请 key）。
@@ -107,7 +138,7 @@ hongrui-site/
 
 ---
 
-## 7. 本地预览
+## 8. 本地预览
 
 直接双击 `index.html`；或在本目录执行：
 
